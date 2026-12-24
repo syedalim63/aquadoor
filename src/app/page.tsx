@@ -15,16 +15,91 @@ export default function Home() {
   const [address, setAddress] = useState("");
   const [landmark, setLandmark] = useState("");
   const [showBooking, setShowBooking] = useState(false);
-  const [orderId, setOrderId] = useState("");
   const [notice, setNotice] = useState("");
-  const total = useMemo(() => qty * (REFILL_PRICE + (kind === "first" ? CAN_PRICE : 0)), [qty, kind]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const provisionalTotal = useMemo(() => qty * (REFILL_PRICE + (kind === "first" ? CAN_PRICE : 0)), [qty, kind]);
   const serviceAreas = ["Mittoor", "Chittoor Town", "Murakambattu", "Greamspet", "Dwarakanagar"];
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !/^[6-9]\d{9}$/.test(phone) || !address.trim()) { setNotice("Please enter your name, a valid 10-digit Indian mobile number and delivery address."); return; }
-    const id = `AD-DEMO-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderId(id); setNotice("Demo booking created locally. This is not a live order; backend, OTP and notifications are not connected yet.");
+    if (isSubmitting) return;
+
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(phone) || address.trim().length < 8) {
+      setNotice("Please enter your name, a valid 10-digit Indian mobile number and a delivery address of at least 8 characters.");
+      return;
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!supabaseUrl || !publishableKey) {
+      setNotice("Online enquiries are not configured yet. Please contact AquaDoor on WhatsApp.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setNotice("Saving your enquiry securely...");
+    const chatWindow = window.open("about:blank", "_blank");
+    if (chatWindow) chatWindow.opener = null;
+
+    try {
+      const response = await fetch(`${supabaseUrl.replace(/\/+$/, "")}/functions/v1/create-guest-order-enquiry`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: publishableKey,
+          Authorization: `Bearer ${publishableKey}`,
+        },
+        body: JSON.stringify({
+          recipientName: name.trim(),
+          phone,
+          area,
+          addressLine: address.trim(),
+          landmark: landmark.trim(),
+          quantity: qty,
+          itemType: kind === "first" ? "new_can_and_refill" : "refill_exchange",
+        }),
+      });
+      const result = await response.json() as {
+        ok?: boolean;
+        enquiry?: { enquiry_number?: number | string; estimated_total?: number | string };
+        error?: string;
+      };
+      const enquiryNumber = result.enquiry?.enquiry_number;
+      const estimatedTotal = Number(result.enquiry?.estimated_total);
+      if (!response.ok || !result.ok || enquiryNumber == null || !Number.isFinite(estimatedTotal)) {
+        throw new Error(result.error || "We could not save your enquiry. Please try again.");
+      }
+
+      const orderType = kind === "first" ? "New can + refill" : "Empty-can exchange refill";
+      const message = [
+        "AquaDoor delivery enquiry",
+        `Enquiry reference: AD-${enquiryNumber}`,
+        `Order: ${orderType}`,
+        `Quantity: ${qty} x 20L can`,
+        `Estimated total (pending confirmation): ₹${estimatedTotal.toLocaleString("en-IN")}`,
+        `Name: ${name.trim()}`,
+        `Mobile: ${phone}`,
+        `Area: ${area}`,
+        `Address: ${address.trim()}`,
+        landmark.trim() ? `Landmark: ${landmark.trim()}` : "",
+        "",
+        "Please confirm availability and delivery timing.",
+        "I understand this is an enquiry; AquaDoor must confirm the final price, availability and delivery timing.",
+      ].filter(Boolean).join("\n");
+      const whatsappUrl = `https://wa.me/919966426732?text=${encodeURIComponent(message)}`;
+      setNotice(`Enquiry AD-${enquiryNumber} saved. WhatsApp will open; tap Send to share the details with AquaDoor.`);
+      if (chatWindow) {
+        chatWindow.location.href = whatsappUrl;
+      } else {
+        window.location.assign(whatsappUrl);
+      }
+    } catch (error) {
+      if (chatWindow) chatWindow.close();
+      setNotice(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
+
   return <main>
     <header className="nav wrap"><a className="brand" href="#top"><span className="brand-mark"><Droplets size={23}/></span><span>Aqua<span>Door</span><small>PURE WATER. AT YOUR DOORSTEP.</small></span></a><nav><a href="#how">How it works</a><a href="#compare">Why AquaDoor</a><a href="#areas">Service areas</a></nav><button className="btn btn-small" onClick={() => setShowBooking(true)}>Order water <ArrowRight size={16}/></button></header>
     <section className="hero wrap" id="top"><div className="hero-copy"><div className="eyebrow"><span/> NOW PREPARING TO SERVE CHITTOOR</div><h1>Good water.<br/><em>Delivered simply.</em></h1><p className="lead">Your 20-litre drinking-water can, delivered to your doorstep. Order a new can or exchange your empty AquaDoor can for a refill.</p><div className="hero-actions"><button className="btn" onClick={() => setShowBooking(true)}>Book a delivery <ArrowRight size={17}/></button><a className="text-link" href="#how">See how it works <ArrowRight size={15}/></a></div><div className="trust-row"><span><ShieldCheck size={16}/> Supplier and quality checks</span><span><Truck size={16}/> Local doorstep delivery</span></div></div><div className="hero-art"><div className="sun-glow"/><div className="water-orbit orbit-one"/><div className="water-orbit orbit-two"/><div className="jar"><div className="jar-cap"/><div className="jar-neck"/><div className="jar-body"><div className="water-line"/><div className="jar-logo"><Droplets size={25}/><b>AquaDoor</b><small>20 LITRE</small></div></div></div><div className="floating-note"><span className="note-icon"><PackageCheck size={18}/></span><span><b>Easy can exchange</b><small>One empty for one filled</small></span></div><div className="hero-price"><small>REFILL FROM</small><b>₹30</b><small>per 20L can*</small></div></div></section>
@@ -34,7 +109,7 @@ export default function Home() {
     <section className="section wrap" id="areas"><div className="section-heading"><div><div className="eyebrow">LOCAL DELIVERY, STARTING SMALL</div><h2>Are we in <em>your area?</em></h2></div><p>We are preparing our first Chittoor delivery zones. Check your area before booking.</p></div><div className="area-box"><div className="area-pin"><MapPin size={25}/></div><div className="area-copy"><b>Chittoor launch area</b><span>Initial zones are being configured. Availability is confirmed during booking.</span></div><button className="btn btn-outline" onClick={() => setShowBooking(true)}>Check availability <ArrowRight size={16}/></button></div></section>
     <section className="bottom-cta wrap"><div><div className="eyebrow">YOUR NEXT REFILL, MADE EASY</div><h2>Ready for a simpler<br/><em>water routine?</em></h2></div><button className="btn btn-light" onClick={() => setShowBooking(true)}>Book your water <ArrowRight size={17}/></button></section>
     <footer className="footer wrap"><a className="brand" href="#top"><span className="brand-mark"><Droplets size={21}/></span><span>Aqua<span>Door</span><small>PURE WATER. AT YOUR DOORSTEP.</small></span></a><span>Chittoor, Andhra Pradesh Â· Website preview</span><span>Â© {2026} AquaDoor</span></footer>
-    {showBooking && <div className="modal-backdrop" onClick={() => {setShowBooking(false);setOrderId("");setNotice("");}}><div className="booking-modal" onClick={e => e.stopPropagation()}><button className="close" onClick={() => {setShowBooking(false);setOrderId("");setNotice("");}} aria-label="Close"><X/></button>{orderId ? <div className="success-state"><div className="success-icon"><CheckCircle2 size={32}/></div><div className="eyebrow">DEMO BOOKING</div><h2>Booking preview created</h2><p>Your reference is <b>{orderId}</b>.</p><div className="status-preview"><span className="status-dot"/> Booking received <small>Demo status Â· backend not connected</small></div><p className="notice">{notice}</p><button className="btn" onClick={() => {setShowBooking(false);setOrderId("");setNotice("");}}>Close</button></div> : <><div className="eyebrow">AQUADOOR DELIVERY BOOKING</div><h2>Order your <em>20L water.</em></h2><p className="modal-sub">Choose your can option and delivery details.</p><form onSubmit={submit}><div className="choice-grid"><button type="button" className={`choice ${kind === "first" ? "selected" : ""}`} onClick={() => setKind("first")}><span className="choice-price">₹230*</span><b>New can + refill</b><small>Includes ₹200 can + ₹30 refill</small></button><button type="button" className={`choice ${kind === "exchange" ? "selected" : ""}`} onClick={() => setKind("exchange")}><span className="choice-price">₹30*</span><b>Empty-can exchange</b><small>Bring one eligible empty can per refill</small></button></div><label>Quantity <select value={qty} onChange={e => setQty(Number(e.target.value))}>{[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} {n === 1 ? "can" : "cans"}</option>)}</select></label><label>Delivery area <select value={area} onChange={e => setArea(e.target.value)}>{serviceAreas.map(a => <option key={a}>{a}</option>)}</select></label><label>Your name<input value={name} onChange={e => setName(e.target.value)} placeholder="Full name" autoComplete="name"/></label><label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="10-digit mobile number" inputMode="numeric" maxLength={10}/></label><label>Delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} placeholder="House number, street and area" rows={2}/></label><label>Landmark (optional)<input value={landmark} onChange={e => setLandmark(e.target.value)} placeholder="Nearby landmark"/></label><div className="summary"><span>Order total <small>{kind === "first" ? "Can + refill" : "Refill with empty exchange"}</small></span><b>₹{total.toLocaleString("en-IN")}</b></div><button className="btn submit-btn" type="submit">Continue booking <ArrowRight size={17}/></button><p className="fine-print">Demo only: no live order, payment, OTP or message is sent. Final availability and price will be confirmed before a real booking.</p>{notice && <p className="notice">{notice}</p>}</form></>}</div></div>}
+    {showBooking && <div className="modal-backdrop" onClick={() => {setShowBooking(false);setNotice("");}}><div className="booking-modal" onClick={e => e.stopPropagation()}><button className="close" onClick={() => {setShowBooking(false);setNotice("");}} aria-label="Close"><X/></button><div className="eyebrow">AQUADOOR DELIVERY BOOKING</div><h2>Order your <em>20L water.</em></h2><p className="modal-sub">Choose your can option and delivery details.</p><form onSubmit={submit}><div className="choice-grid"><button type="button" className={`choice ${kind === "first" ? "selected" : ""}`} onClick={() => setKind("first")}><span className="choice-price">₹230*</span><b>New can + refill</b><small>Includes ₹200 can + ₹30 refill</small></button><button type="button" className={`choice ${kind === "exchange" ? "selected" : ""}`} onClick={() => setKind("exchange")}><span className="choice-price">₹30*</span><b>Empty-can exchange</b><small>Bring one eligible empty can per refill</small></button></div><label>Quantity <select value={qty} onChange={e => setQty(Number(e.target.value))}>{[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} {n === 1 ? "can" : "cans"}</option>)}</select></label><label>Delivery area <select value={area} onChange={e => setArea(e.target.value)}>{serviceAreas.map(a => <option key={a}>{a}</option>)}</select></label><label>Your name<input value={name} onChange={e => setName(e.target.value)} placeholder="Full name" autoComplete="name"/></label><label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="10-digit mobile number" inputMode="numeric" maxLength={10}/></label><label>Delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} placeholder="House number, street and area" rows={2}/></label><label>Landmark (optional)<input value={landmark} onChange={e => setLandmark(e.target.value)} placeholder="Nearby landmark"/></label><div className="summary"><span>Provisional estimate <small>{kind === "first" ? "Can + refill" : "Refill with empty exchange"}</small></span><b>₹{provisionalTotal.toLocaleString("en-IN")}</b></div><button className="btn submit-btn" type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving enquiry..." : "Save & continue to WhatsApp"} <ArrowRight size={17}/></button><p className="fine-print">Displayed prices are provisional. After your enquiry is saved, WhatsApp uses the estimate returned by Supabase. Tap Send to share it; AquaDoor confirms final price and delivery in its reply.</p>{notice && <p className="notice">{notice}</p>}</form></div></div>}
   </main>;
 }
 

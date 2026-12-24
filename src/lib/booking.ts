@@ -15,6 +15,34 @@ export type GuestEnquiryResult = {
   estimatedTotal: number;
 };
 
+export function buildSupabasePublicHeaders(publishableKey: string, contentType?: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: publishableKey };
+  if (!publishableKey.startsWith("sb_publishable_")) {
+    headers.Authorization = `Bearer ${publishableKey}`;
+  }
+  if (contentType) headers["Content-Type"] = contentType;
+  return headers;
+}
+
+export function buildServiceAreasEndpoint(baseUrl: string): string {
+  const endpoint = new URL(`${baseUrl.replace(/\/+$/, "")}/rest/v1/service_areas`);
+  endpoint.search = new URLSearchParams({
+    select: "name",
+    city: "eq.Chittoor",
+    is_active: "eq.true",
+    order: "name.asc",
+  }).toString();
+  return endpoint.toString();
+}
+
+export function parseServiceAreaNames(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is { name: string } => Boolean(item && typeof item === "object" && "name" in item && typeof item.name === "string"))
+    .map((item) => item.name.trim())
+    .filter((name) => name.length > 0);
+}
+
 export function isPublicSupabaseConfigReady(url?: string, publishableKey?: string): boolean {
   if (!url?.trim() || !publishableKey?.trim()) return false;
   try {
@@ -108,4 +136,8 @@ export function buildWhatsAppMessage(input: GuestBookingInput, result: GuestEnqu
     "This is an enquiry, not a confirmed order. Please confirm the final price and delivery timing.",
     "Tap Send to share this enquiry with AquaDoor.",
   ].filter(Boolean).join("\n");
+}
+
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/919966426732?text=${encodeURIComponent(message)}`;
 }

@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildServiceAreasEndpoint,
+  buildSupabasePublicHeaders,
   buildWhatsAppMessage,
+  buildWhatsAppUrl,
   formatRupees,
   isPublicSupabaseConfigReady,
   normalizeIndianMobile,
   parseGuestEnquiryResult,
+  parseServiceAreaNames,
   provisionalTotal,
   shouldBlockRetryAfterResponse,
   tryAcquireSubmissionLock,
@@ -42,6 +46,33 @@ test("public configuration rejects missing or unsafe endpoints", () => {
   assert.equal(isPublicSupabaseConfigReady("http://127.0.0.1:8787", "mock-key"), true);
 });
 
+test("modern publishable keys stay in apikey and never become bearer tokens", () => {
+  assert.deepEqual(buildSupabasePublicHeaders("sb_publishable_example", "application/json"), {
+    apikey: "sb_publishable_example",
+    "Content-Type": "application/json",
+  });
+  assert.deepEqual(buildSupabasePublicHeaders("legacy-anon-jwt"), {
+    apikey: "legacy-anon-jwt",
+    Authorization: "Bearer legacy-anon-jwt",
+  });
+});
+
+test("service-area request is constrained to active Chittoor rows and handles API data safely", () => {
+  const endpoint = new URL(buildServiceAreasEndpoint("https://project.supabase.co/"));
+  assert.equal(endpoint.pathname, "/rest/v1/service_areas");
+  assert.equal(endpoint.searchParams.get("select"), "name");
+  assert.equal(endpoint.searchParams.get("city"), "eq.Chittoor");
+  assert.equal(endpoint.searchParams.get("is_active"), "eq.true");
+  assert.equal(endpoint.searchParams.get("order"), "name.asc");
+  assert.deepEqual(parseServiceAreaNames([
+    { name: " Mittoor " },
+    { name: "" },
+    { name: 12 },
+    null,
+  ]), ["Mittoor"]);
+  assert.deepEqual(parseServiceAreaNames({ name: "Mittoor" }), []);
+});
+
 test("a synchronous submission lock rejects rapid repeats", () => {
   const lock = { current: false };
   assert.equal(tryAcquireSubmissionLock(lock), true);
@@ -67,6 +98,11 @@ test("address bounds and active-area membership are enforced locally", () => {
   assert.match(validateGuestBooking({ ...valid, address: "a".repeat(301) }, areas) ?? "", /8 and 300/);
   assert.match(validateGuestBooking({ ...valid, area: "Unavailable" }, areas) ?? "", /available delivery area/);
   assert.equal(validateGuestBooking(valid, areas), null);
+  assert.match(validateGuestBooking({ ...valid, name: " " }, areas) ?? "", /name between 2 and 80/);
+  assert.match(validateGuestBooking({ ...valid, area: "" }, areas) ?? "", /available delivery area/);
+  assert.match(validateGuestBooking({ ...valid, landmark: "x".repeat(161) }, areas) ?? "", /landmark to 160/);
+  assert.match(validateGuestBooking({ ...valid, quantity: 0 }, areas) ?? "", /Quantity must be between 1 and 10/);
+  assert.match(validateGuestBooking({ ...valid, quantity: 11 }, areas) ?? "", /Quantity must be between 1 and 10/);
 });
 
 test("backend response parser requires a real reference and finite estimate", () => {
@@ -88,4 +124,12 @@ test("WhatsApp message uses the backend estimate and includes enquiry details wi
   }
   assert.match(message, /not a confirmed order/i);
   assert.equal(formatRupees(300), "₹300");
+});
+
+test("WhatsApp URL encodes the prepared message for the AquaDoor business number", () => {
+  const message = "AquaDoor enquiry\nReference: AD-42\nEstimate: ₹30";
+  const url = new URL(buildWhatsAppUrl(message));
+  assert.equal(url.origin, "https://wa.me");
+  assert.equal(url.pathname, "/919966426732");
+  assert.equal(url.searchParams.get("text"), message);
 });

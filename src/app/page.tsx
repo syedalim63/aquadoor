@@ -15,10 +15,14 @@ import {
 } from "lucide-react";
 import {
   buildWhatsAppMessage,
+  buildWhatsAppUrl,
+  buildServiceAreasEndpoint,
+  buildSupabasePublicHeaders,
   formatRupees,
   isPublicSupabaseConfigReady,
   normalizeIndianMobile,
   parseGuestEnquiryResult,
+  parseServiceAreaNames,
   provisionalTotal,
   shouldBlockRetryAfterResponse,
   tryAcquireSubmissionLock,
@@ -29,7 +33,6 @@ import {
 type ServiceArea = { name: string };
 type SubmissionState = "idle" | "submitting" | "saved" | "uncertain";
 
-const WHATSAPP_NUMBER = "919966426732";
 const FUNCTION_NAME = "create-guest-order-enquiry";
 
 function getSupabaseConfig() {
@@ -70,30 +73,18 @@ export default function Home() {
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 12_000);
-    const endpoint = new URL(`${config.url}/rest/v1/service_areas`);
-    endpoint.search = new URLSearchParams({
-      select: "name",
-      city: "eq.Chittoor",
-      is_active: "eq.true",
-      order: "name.asc",
-    }).toString();
+    const endpoint = buildServiceAreasEndpoint(config.url);
 
     let active = true;
     void fetch(endpoint, {
-      headers: {
-        apikey: config.publishableKey,
-        Authorization: `Bearer ${config.publishableKey}`,
-      },
+      headers: buildSupabasePublicHeaders(config.publishableKey),
       signal: controller.signal,
     })
       .then(async (response) => {
         if (!response.ok) throw new Error("Service areas are unavailable");
         const data: unknown = await response.json();
         if (!Array.isArray(data)) throw new Error("Service area response was invalid");
-        const areas = data
-          .filter((item): item is { name: string } => Boolean(item && typeof item === "object" && "name" in item && typeof item.name === "string"))
-          .map((item) => ({ name: item.name.trim() }))
-          .filter((item) => item.name.length > 0);
+        const areas = parseServiceAreaNames(data).map((name) => ({ name }));
         setServiceAreas(areas);
         setArea((current) => (areas.some((item) => item.name === current) ? current : (areas[0]?.name ?? "")));
         setAreasUnavailable(areas.length === 0);
@@ -217,11 +208,7 @@ export default function Home() {
       requestStarted = true;
       const response = await fetch(`${config.url}/functions/v1/${FUNCTION_NAME}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: config.publishableKey,
-          Authorization: `Bearer ${config.publishableKey}`,
-        },
+        headers: buildSupabasePublicHeaders(config.publishableKey, "application/json"),
         body: JSON.stringify({
           recipientName: name.trim(),
           phone: normalizeIndianMobile(phone),
@@ -267,7 +254,7 @@ export default function Home() {
       }
 
       const message = buildWhatsAppMessage(input, saved);
-      const chatUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      const chatUrl = buildWhatsAppUrl(message);
       setSavedEnquiry({ reference: saved.reference, total: saved.estimatedTotal });
       setWhatsappUrl(chatUrl);
       setSubmissionState("saved");
@@ -319,6 +306,7 @@ export default function Home() {
           <a href="#how" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#compare" onClick={() => setMenuOpen(false)}>Why AquaDoor</a>
           <a href="#areas" onClick={() => setMenuOpen(false)}>Service areas</a>
+          <a href="#faq" onClick={() => setMenuOpen(false)}>FAQs</a>
         </nav>
         <div className="nav-actions">
           <button
@@ -376,7 +364,7 @@ export default function Home() {
             <ul className="check-list"><li><CheckCircle2 aria-hidden="true" /> No purifier purchase or installation for your home</li><li><CheckCircle2 aria-hidden="true" /> No household filter-change schedule to manage</li><li><CheckCircle2 aria-hidden="true" /> Order when you need a refill</li><li><CheckCircle2 aria-hidden="true" /> Convenient empty-can exchange</li></ul>
             <small className="disclaimer">RO systems may be more economical for some households. Compare total costs and choose water appropriate for your source and needs. Water quality depends on the supplier and verified testing.</small>
           </div>
-          <div className="cost-card"><div className="cost-top"><span>ILLUSTRATIVE REFILL COST</span><Droplets size={22} aria-hidden="true" /></div><strong>₹30</strong><span className="cost-unit">per 20L refill*</span><div className="cost-rule" /><div className="cost-row"><span>First purchase</span><b>₹230*</b></div><div className="cost-row"><span>Repeat exchange refill</span><b>₹30*</b></div><div className="cost-row"><span>New can when no empty is exchanged</span><b>₹230*</b></div><p>*Provisional prices; delivery charges, if any, will be shown before confirmation.</p></div>
+          <div className="cost-card"><div className="cost-top"><span>ILLUSTRATIVE REFILL COST</span><Droplets size={22} aria-hidden="true" /></div><strong>₹30</strong><span className="cost-unit">per 20L refill*</span><div className="cost-rule" /><div className="cost-row"><span>First purchase</span><b>₹230*</b></div><div className="cost-row"><span>Repeat exchange refill</span><b>₹30*</b></div><div className="cost-row"><span>New can when no empty is exchanged</span><b>₹230*</b></div><p>₹200 is the new can purchase price, not a refundable deposit. An eligible empty-can exchange is charged at the refill price only.</p><p>*Provisional prices; delivery charges, if any, will be shown before confirmation.</p></div>
         </div>
       </section>
 
@@ -385,9 +373,19 @@ export default function Home() {
         <div className="area-box"><div className="area-pin"><MapPin size={25} aria-hidden="true" /></div><div className="area-copy"><b>Chittoor launch area</b><span>{areasLoading ? "Checking current service areas…" : areasUnavailable ? "Service areas are temporarily unavailable. Please check again later." : serviceAreas.map((item) => item.name).join(" · ")}</span></div><button className="btn btn-outline" type="button" onClick={openBooking}>Check availability <ArrowRight size={16} /></button></div>
       </section>
 
+      <section className="section wrap faq-section" id="faq" aria-labelledby="faq-title">
+        <div className="section-heading"><div><div className="eyebrow">GOOD TO KNOW</div><h2 id="faq-title">A few quick <em>answers.</em></h2></div><p>Have another question? Contact AquaDoor and we’ll help check the details.</p></div>
+        <div className="faq-list">
+          <details><summary>What does the first purchase include?</summary><p>A new reusable 20L can and its first refill. The current provisional estimate is ₹230: ₹200 for the can plus ₹30 for the refill.</p></details>
+          <details><summary>How does an empty-can exchange work?</summary><p>Return one eligible empty can for each refill. The provisional exchange price is ₹30 per refill; the ₹200 new-can purchase price is not charged again for an eligible exchange.</p></details>
+          <details><summary>Is my enquiry a confirmed delivery order?</summary><p>No. AquaDoor reviews your enquiry and confirms service availability, final price, and delivery timing with you before an order is confirmed.</p></details>
+          <details><summary>How do you verify water quality?</summary><p>Water quality depends on the supplier’s treatment, testing, and handling. Ask AquaDoor for current supplier quality and testing information before ordering.</p></details>
+        </div>
+      </section>
+
       <section className="bottom-cta wrap"><div><div className="eyebrow">YOUR NEXT REFILL, MADE EASY</div><h2>Ready for a simpler<br /><em>water routine?</em></h2></div><button className="btn btn-light" type="button" onClick={openBooking}>Book your water <ArrowRight size={17} /></button></section>
 
-      <footer className="footer wrap"><a className="brand" href="#top" aria-label="AquaDoor home"><span className="brand-mark" aria-hidden="true"><Droplets size={21} /></span><span>Aqua<span>Door</span><small>PURE WATER. AT YOUR DOORSTEP.</small></span></a><span>Chittoor, Andhra Pradesh · Local 20L water delivery</span><span>© AquaDoor</span></footer>
+      <footer className="footer wrap"><a className="brand" href="#top" aria-label="AquaDoor home"><span className="brand-mark" aria-hidden="true"><Droplets size={21} /></span><span>Aqua<span>Door</span><small>PURE WATER. AT YOUR DOORSTEP.</small></span></a><span>Chittoor, Andhra Pradesh · Local 20L water delivery</span><a className="footer-contact" href="https://wa.me/919966426732" target="_blank" rel="noopener noreferrer" aria-label="Contact AquaDoor on WhatsApp at +91 99664 26732">WhatsApp +91 99664 26732</a><span>© AquaDoor</span></footer>
 
       {notice && !showBooking && <div className="page-notice" role="status">{notice}</div>}
 

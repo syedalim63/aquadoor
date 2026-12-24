@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AquaDoor
 
-## Getting Started
+Chittoor-first 20L drinking-water delivery website.
 
-First, run the development server:
+## Local setup
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env.local` and fill in the AquaDoor Supabase URL and publishable key.
+3. Run `npm run dev`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Never place a Supabase service-role/secret key in a `NEXT_PUBLIC_` variable or browser file.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Guest enquiry + WhatsApp
+The booking form must save a guest enquiry through the `create-guest-order-enquiry` Edge Function before opening WhatsApp. The customer must tap Send. This is an enquiry, not a confirmed order; AquaDoor confirms availability and delivery timing in its reply.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Prices are calculated from the active 20L product record. Launch areas are Chittoor Town, Dwarakanagar, Greamspet, Mittoor and Murakambattu. The server limits each phone hash to three enquiries per hour. Public clients cannot read the enquiry table or call the database RPC directly.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The existing verified-phone `place-customer-order` flow remains separate. Guest enquiries are not automatically converted into orders or assigned to riders.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The AquaDoor Supabase project already has the guest enquiry schema and Edge Function provisioned. This branch is code-only and does not replace the database migration history.

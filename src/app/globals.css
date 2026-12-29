@@ -43,3 +43,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-height:700px){.modal-backdrop{align-items:start;padding-top:12px;padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}.honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
 .faq-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq-list details{padding:19px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}.faq-list summary{cursor:pointer;color:var(--navy);font-size:14px;font-weight:700;line-height:1.5}.faq-list details p{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.7}.footer-contact{color:#278e86;font-size:12px;font-weight:700;text-decoration:none}.footer-contact:hover{text-decoration:underline;text-underline-offset:3px}@media(max-width:800px){.faq-list{grid-template-columns:1fr}}
+
+/* Ready-to-deploy polish */
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#f4fbf9 0,#fbfdfc 520px,#fff 100%)}
+.nav{position:sticky;top:12px;margin-top:12px;padding:10px 14px;border:1px solid #dcebe8;border-radius:18px;background:#fffffff2;box-shadow:0 14px 40px #173d3b14;backdrop-filter:blur(14px)}
+.hero-copy,.hero-art,.quick-strip,.steps article,.cost-card,.area-box,.faq-list details{animation:rise .7s ease both}
+.hero-art{animation-delay:.08s}.quick-strip{animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.jar{animation:floaty 4.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.water-line{animation:wave 5s ease-in-out infinite}
+@keyframes wave{0%,100%{height:65%}50%{height:69%}}
+.btn{box-shadow:0 10px 24px #102e3b22}.btn:active{transform:scale(.98)}
+.steps article,.faq-list details,.cost-card,.area-box{transition:transform .25s ease,box-shadow .25s ease}
+.steps article:hover,.faq-list details:hover,.cost-card:hover,.area-box:hover{transform:translateY(-4px);box-shadow:0 18px 42px #173d3b16}
+.mobile-sticky-cta{display:none}
+@media(max-width:800px){
+ .nav{top:8px;margin-top:8px;padding:8px 10px}
+ body{padding-bottom:76px}
+ .mobile-sticky-cta{position:fixed;z-index:25;left:16px;right:16px;bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#102e3b,#17877f);color:#fff;font-weight:800;box-shadow:0 18px 42px #102e3b45}
+ .page-notice{bottom:88px}
+}

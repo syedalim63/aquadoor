@@ -370,7 +370,7 @@ export default function Home() {
 
       <section className="section wrap" id="areas" aria-labelledby="areas-title">
         <div className="section-heading"><div><div className="eyebrow">LOCAL DELIVERY, STARTING SMALL</div><h2 id="areas-title">Are we in <em>your area?</em></h2></div><p>Active Chittoor delivery zones are loaded from AquaDoor. Availability is checked again when you enquire.</p></div>
-        <div className="area-box"><div className="area-pin"><MapPin size={25} aria-hidden="true" /></div><div className="area-copy"><b>Chittoor launch area</b><span>{areasLoading ? "Checking current service areas…" : areasUnavailable ? "Service areas are temporarily unavailable. Please check again later." : serviceAreas.map((item) => item.name).join(" · ")}</span></div><button className="btn btn-outline" type="button" onClick={openBooking}>Check availability <ArrowRight size={16} /></button></div>
+        <div className="area-box"><div className="area-pin"><MapPin size={25} aria-hidden="true" /></div><div className="area-copy"><b>Chittoor launch area</b><span>{areasLoading ? "Checking current service areas…" : areasUnavailable ? "Chittoor Town · Dwarakanagar · Greamspet · Mittoor · Murakambattu — live availability check is reconnecting." : serviceAreas.map((item) => item.name).join(" · ")}</span></div><button className="btn btn-outline" type="button" onClick={openBooking}>Check availability <ArrowRight size={16} /></button></div>
       </section>
 
       <section className="section wrap faq-section" id="faq" aria-labelledby="faq-title">
@@ -387,6 +387,7 @@ export default function Home() {
 
       <footer className="footer wrap"><a className="brand" href="#top" aria-label="AquaDoor home"><span className="brand-mark" aria-hidden="true"><Droplets size={21} /></span><span>Aqua<span>Door</span><small>PURE WATER. AT YOUR DOORSTEP.</small></span></a><span>Chittoor, Andhra Pradesh · Local 20L water delivery</span><a className="footer-contact" href="https://wa.me/919966426732" target="_blank" rel="noopener noreferrer" aria-label="Contact AquaDoor on WhatsApp at +91 99664 26732">WhatsApp +91 99664 26732</a><span>© AquaDoor</span></footer>
 
+      {!showBooking && <button className="mobile-sticky-cta" type="button" onClick={openBooking}>Book 20L water · ₹30 refill <ArrowRight size={17} /></button>}
       {notice && !showBooking && <div className="page-notice" role="status">{notice}</div>}
 
       {showBooking && (

@@ -24,9 +24,9 @@ export default function AdminPage(){
      api<Product[]>(`/rest/v1/products?select=id,name,can_size_litres,can_sale_price,refill_price,is_active&order=created_at.asc`,s),
    ]); setEnquiries(e||[]); setAreas(a||[]); setProducts(p||[]);
  }catch(err){ setNotice(err instanceof Error?err.message:"Could not load admin data"); } finally{setLoading(false)} }
- useEffect(()=>{ if(session) queueMicrotask(()=>{ void load(session); }); },[session]);
+ useEffect(()=>{ if(window.location.hash.includes("access_token=")){ const h=new URLSearchParams(window.location.hash.slice(1)); const token=h.get("access_token"); if(token){ const s:Session={access_token:token,refresh_token:h.get("refresh_token")||undefined}; localStorage.setItem("aquadoor-admin-session",JSON.stringify(s)); queueMicrotask(()=>setSession(s)); window.history.replaceState(null,"","/admin"); return; } } if(session) queueMicrotask(()=>{ void load(session); }); },[session]);
  async function auth(ev:React.FormEvent){ ev.preventDefault(); setLoading(true); setNotice(""); try{
-   const path=mode==="login"?"/auth/v1/token?grant_type=password":"/auth/v1/signup";
+   const redirectTo=encodeURIComponent(`${window.location.origin}/admin`); const path=mode==="login"?"/auth/v1/token?grant_type=password":`/auth/v1/signup?redirect_to=${redirectTo}`;
    const data=await api(path,null,{method:"POST",body:JSON.stringify({email:email.trim(),password})}) as Session;
    if(data?.access_token){ setSession(data); localStorage.setItem("aquadoor-admin-session",JSON.stringify(data)); setNotice("Logged in."); }
    else setNotice("Account created. Confirm email if asked, then login. Owner must add admin access before data shows.");

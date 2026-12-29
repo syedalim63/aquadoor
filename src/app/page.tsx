@@ -50,7 +50,7 @@ export default function Home() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [landmark, setLandmark] = useState("");
+  const [landmark, setLandmark] = useState(""); const [locationPin,setLocationPin]=useState(""); const [locationMsg,setLocationMsg]=useState("");
   const [showBooking, setShowBooking] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -214,7 +214,7 @@ export default function Home() {
           phone: normalizeIndianMobile(phone),
           area,
           addressLine: address.trim(),
-          landmark: landmark.trim(),
+          landmark: [landmark.trim(),locationPin].filter(Boolean).join(" | ").slice(0,160),
           website: honeypotRef.current?.value ?? "",
           quantity,
           itemType: kind === "first" ? "new_can_and_refill" : "refill_exchange",
@@ -429,7 +429,7 @@ export default function Home() {
                 <label htmlFor="booking-phone">Mobile number<input id="booking-phone" type="tel" value={phone} onChange={(event) => { setPhone(event.target.value); clearFieldNotice("booking-phone"); }} placeholder="10-digit Indian mobile number" autoComplete="tel-national" inputMode="tel" maxLength={16} required aria-invalid={invalidField === "booking-phone"} aria-describedby={invalidField === "booking-phone" ? "booking-notice" : undefined} disabled={submissionState !== "idle"} /></label>
                 <label htmlFor="booking-address">Delivery address<textarea id="booking-address" value={address} onChange={(event) => { setAddress(event.target.value); clearFieldNotice("booking-address"); }} placeholder="House number, street and area" rows={2} minLength={8} maxLength={300} autoComplete="street-address" required aria-invalid={invalidField === "booking-address"} aria-describedby={invalidField === "booking-address" ? "booking-notice" : undefined} disabled={submissionState !== "idle"} /></label>
                 <label htmlFor="booking-landmark">Landmark (optional)<input id="booking-landmark" value={landmark} onChange={(event) => { setLandmark(event.target.value); clearFieldNotice("booking-landmark"); }} placeholder="Nearby landmark" maxLength={160} aria-invalid={invalidField === "booking-landmark"} aria-describedby={invalidField === "booking-landmark" ? "booking-notice" : undefined} disabled={submissionState !== "idle"} /></label>
-                <div className="summary"><span>Provisional estimate <small>{kind === "first" ? "Can + refill" : "Refill with empty exchange"}</small></span><b>{formatRupees(provisionalEstimate)}</b></div>
+                <button type="button" className="btn btn-outline" onClick={()=>{ if(!navigator.geolocation){setLocationMsg("Location not supported. Address is enough.");return;} setLocationMsg("Getting location…"); navigator.geolocation.getCurrentPosition(pos=>{const pin=`Pin:${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; setLocationPin(pin); setLocationMsg("Location pin added. This helps driver reach faster and save fuel.");},()=>setLocationMsg("Location not allowed. No problem — address + landmark is enough."),{enableHighAccuracy:true,timeout:10000}); }} disabled={submissionState!=="idle"}>Use my location (optional)</button>{locationMsg&&<p className="fine-print">{locationMsg}</p>}<div className="summary"><span>Provisional estimate <small>{kind === "first" ? "Can + refill" : "Refill with empty exchange"}</small></span><b>{formatRupees(provisionalEstimate)}</b></div>
                 <p className="fine-print">Provisional price only. After saving, the estimate returned by Supabase is shown. No order is confirmed until AquaDoor replies.</p>
                 {notice && <p className="notice" id="booking-notice" role="alert" aria-live="polite">{notice}</p>}
                 {submissionState === "uncertain" && <p className="uncertain-help">We have disabled another submission to help prevent duplicates. Contact AquaDoor before retrying.</p>}

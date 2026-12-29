@@ -346,7 +346,7 @@ export default function Home() {
       </section>
 
       <section className="quick-strip wrap" aria-label="AquaDoor at a glance">
-        <div><b>₹230*</b><span>First can + refill</span></div><div><b>₹30*</b><span>Refill with empty exchange</span></div><div><b>20 litres</b><span>Reusable water can</span></div><div><b>Chittoor</b><span>Initial service market</span></div>
+        <div><b>₹230</b><span>First can + refill</span></div><div><b>₹30</b><span>Refill with empty exchange</span></div><div><b>20 litres</b><span>Reusable water can</span></div><div><b>Chittoor</b><span>Initial service market</span></div>
       </section>
 
       <section className="section wrap" id="how" aria-labelledby="how-title">
@@ -364,7 +364,7 @@ export default function Home() {
             <ul className="check-list"><li><CheckCircle2 aria-hidden="true" /> No purifier purchase or installation for your home</li><li><CheckCircle2 aria-hidden="true" /> No household filter-change schedule to manage</li><li><CheckCircle2 aria-hidden="true" /> Order when you need a refill</li><li><CheckCircle2 aria-hidden="true" /> Convenient empty-can exchange</li></ul>
             <small className="disclaimer">RO systems may be more economical for some households. Compare total costs and choose water appropriate for your source and needs. Water quality depends on the supplier and verified testing.</small>
           </div>
-          <div className="cost-card"><div className="cost-top"><span>ILLUSTRATIVE REFILL COST</span><Droplets size={22} aria-hidden="true" /></div><strong>₹30</strong><span className="cost-unit">per 20L refill*</span><div className="cost-rule" /><div className="cost-row"><span>First purchase</span><b>₹230*</b></div><div className="cost-row"><span>Repeat exchange refill</span><b>₹30*</b></div><div className="cost-row"><span>New can when no empty is exchanged</span><b>₹230*</b></div><p>₹200 is the new can purchase price, not a refundable deposit. An eligible empty-can exchange is charged at the refill price only.</p><p>*Provisional prices; delivery charges, if any, will be shown before confirmation.</p></div>
+          <div className="cost-card"><div className="cost-top"><span>ILLUSTRATIVE REFILL COST</span><Droplets size={22} aria-hidden="true" /></div><strong>₹30</strong><span className="cost-unit">per 20L refill</span><div className="cost-rule" /><div className="cost-row"><span>First purchase</span><b>₹230</b></div><div className="cost-row"><span>Repeat exchange refill</span><b>₹30</b></div><div className="cost-row"><span>New can when no empty is exchanged</span><b>₹230</b></div><p>₹200 is the new can purchase price, not a refundable deposit. An eligible empty-can exchange is charged at the refill price only.</p><p>Delivery is available 7:30 am–8:00 pm in morning, afternoon and evening slots. Extra ₹10 applies for 3rd floor and above. Cash and UPI accepted.</p></div>
         </div>
       </section>
 
@@ -376,10 +376,10 @@ export default function Home() {
       <section className="section wrap faq-section" id="faq" aria-labelledby="faq-title">
         <div className="section-heading"><div><div className="eyebrow">GOOD TO KNOW</div><h2 id="faq-title">A few quick <em>answers.</em></h2></div><p>Have another question? Contact AquaDoor and we’ll help check the details.</p></div>
         <div className="faq-list">
-          <details><summary>What does the first purchase include?</summary><p>A new reusable 20L can and its first refill. The current provisional estimate is ₹230: ₹200 for the can plus ₹30 for the refill.</p></details>
-          <details><summary>How does an empty-can exchange work?</summary><p>Return one eligible empty can for each refill. The provisional exchange price is ₹30 per refill; the ₹200 new-can purchase price is not charged again for an eligible exchange.</p></details>
+          <details><summary>What does the first purchase include?</summary><p>A new reusable 20L can and its first refill. The price is ₹230: ₹200 for the can plus ₹30 for the refill.</p></details>
+          <details><summary>How does an empty-can exchange work?</summary><p>Return one eligible empty can for each refill. The exchange price is ₹30 per refill; the ₹200 new-can purchase price is not charged again for an eligible exchange.</p></details>
           <details><summary>Is my enquiry a confirmed delivery order?</summary><p>No. AquaDoor reviews your enquiry and confirms service availability, final price, and delivery timing with you before an order is confirmed.</p></details>
-          <details><summary>How do you verify water quality?</summary><p>Water quality depends on the supplier’s treatment, testing, and handling. Ask AquaDoor for current supplier quality and testing information before ordering.</p></details>
+          <details><summary>What are delivery timings and charges?</summary><p>Delivery is available from 7:30 am to 8:00 pm in morning, afternoon and evening slots. An extra ₹10 applies for delivery to the 3rd floor and above. Cash and UPI are accepted. Exchange refill requires the same empty can.</p></details><details><summary>How do you verify water quality?</summary><p>Water quality depends on the supplier’s treatment, testing, and handling. Ask AquaDoor for current supplier quality and testing information before ordering.</p></details>
         </div>
       </section>
 
@@ -419,8 +419,8 @@ export default function Home() {
               <form onSubmit={submitEnquiry} noValidate>
                 <label className="honeypot" aria-hidden="true">Website<input ref={honeypotRef} name="website" tabIndex={-1} autoComplete="off" /></label>
                 <div className="choice-grid" role="group" aria-label="Choose order type">
-                  <button type="button" className={`choice ${kind === "first" ? "selected" : ""}`} aria-pressed={kind === "first"} onClick={() => setKind("first")} disabled={submissionState !== "idle"}><span className="choice-price">₹230*</span><b>New can + refill</b><small>Includes ₹200 can + ₹30 refill</small></button>
-                  <button type="button" className={`choice ${kind === "exchange" ? "selected" : ""}`} aria-pressed={kind === "exchange"} onClick={() => setKind("exchange")} disabled={submissionState !== "idle"}><span className="choice-price">₹30*</span><b>Empty-can exchange</b><small>Bring one eligible empty can per refill</small></button>
+                  <button type="button" className={`choice ${kind === "first" ? "selected" : ""}`} aria-pressed={kind === "first"} onClick={() => setKind("first")} disabled={submissionState !== "idle"}><span className="choice-price">₹230</span><b>New can + refill</b><small>Includes ₹200 can + ₹30 refill</small></button>
+                  <button type="button" className={`choice ${kind === "exchange" ? "selected" : ""}`} aria-pressed={kind === "exchange"} onClick={() => setKind("exchange")} disabled={submissionState !== "idle"}><span className="choice-price">₹30</span><b>Empty-can exchange</b><small>Bring one eligible empty can per refill</small></button>
                 </div>
                 <label htmlFor="booking-quantity">Quantity<select id="booking-quantity" value={quantity} onChange={(event) => { setQuantity(Number(event.target.value)); clearFieldNotice("booking-quantity"); }} aria-invalid={invalidField === "booking-quantity"} disabled={submissionState !== "idle"}>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => <option key={number} value={number}>{number} {number === 1 ? "can" : "cans"}</option>)}</select></label>
                 <label htmlFor="booking-area">Delivery area<select id="booking-area" value={area} onChange={(event) => { setArea(event.target.value); clearFieldNotice("booking-area"); }} disabled={areasLoading || areasUnavailable || submissionState !== "idle"} required aria-invalid={invalidField === "booking-area"} aria-describedby={invalidField === "booking-area" ? "booking-notice" : undefined}><option value="">{areasLoading ? "Loading areas…" : areasUnavailable ? "Areas unavailable" : "Choose an active area"}</option>{serviceAreas.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select></label>

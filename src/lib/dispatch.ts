@@ -24,3 +24,5 @@ export function areaDistanceKm(area: string): number | null {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(DISPATCH_POINT.latitude * rad) * Math.cos(centre.latitude * rad) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+
+export function distanceKm(a:{latitude:number;longitude:number},b:{latitude:number;longitude:number}){ const rad=Math.PI/180; const dLat=(b.latitude-a.latitude)*rad; const dLon=(b.longitude-a.longitude)*rad; const x=Math.sin(dLat/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin(dLon/2)**2; return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }

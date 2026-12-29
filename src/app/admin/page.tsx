@@ -15,7 +15,7 @@ export default function AdminPage(){
  const [enquiries,setEnquiries]=useState<Enquiry[]>([]); const [areas,setAreas]=useState<Area[]>([]); const [products,setProducts]=useState<Product[]>([]);
  const [query,setQuery]=useState(""); const [statusFilter,setStatusFilter]=useState("all"); const [notice,setNotice]=useState(""); const [loading,setLoading]=useState(false); const [isAdmin,setIsAdmin]=useState(false);
  async function load(s:Session){ setLoading(true); setNotice(""); try{
-   const adminRows=await api<unknown[]>(`/rest/v1/admin_users?select=id,role,is_active&user_id=eq.${s.user?.id}&is_active=eq.true`,s);
+   const adminRows=await api<unknown[]>(`/rest/v1/admin_users?select=user_id,role,is_active&user_id=eq.${s.user?.id}&is_active=eq.true`,s);
    if(!Array.isArray(adminRows)||adminRows.length===0){ setIsAdmin(false); setNotice("Login successful, but this account is not AquaDoor admin yet. Ask owner to add admin access."); return; }
    setIsAdmin(true);
    const [e,a,p]=await Promise.all([

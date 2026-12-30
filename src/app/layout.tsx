@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import PwaInstall from "./pwa-install";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,9 +21,11 @@ export const metadata: Metadata = {
     title: "AquaDoor | Pure water. At your doorstep.",
     description: "20-litre drinking-water delivery enquiries for Chittoor, Andhra Pradesh.",
   },
-  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon-192.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "AquaDoor", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>{children}<PwaInstall /></body></html>;
 }
